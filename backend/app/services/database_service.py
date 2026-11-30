@@ -128,3 +128,32 @@ class DatabaseService:
         query = query.limit(limit).offset(offset)
         result = await self.session.execute(query)
         return list(result.scalars().all())
+
+    # Resolution History export
+    RESOLUTION_CSV_COLUMNS = (
+        "id",
+        "region",
+        "requested_model",
+        "resolved_model",
+        "is_inference_profile",
+        "prefix_used",
+        "created_at",
+    )
+
+    def resolution_rows_to_csv(self, rows: List[ResolutionHistory]) -> str:
+        """Serialize resolution history rows to CSV text.
+
+        Uses the standard library csv module so values containing commas,
+        quotes, or newlines are escaped correctly. The header row matches
+        RESOLUTION_CSV_COLUMNS.
+        """
+        import csv
+        import io
+
+        buffer = io.StringIO()
+        writer = csv.writer(buffer)
+        writer.writerow(self.RESOLUTION_CSV_COLUMNS)
+        for row in rows:
+            data = row.to_dict()
+            writer.writerow([data[col] for col in self.RESOLUTION_CSV_COLUMNS])
+        return buffer.getvalue()

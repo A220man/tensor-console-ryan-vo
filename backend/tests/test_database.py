@@ -218,3 +218,49 @@ class TestDatabaseService:
         resolution_logs = await db_service.get_audit_logs(action="model_resolution")
         assert len(resolution_logs) == 1
         assert resolution_logs[0].action == "model_resolution"
+
+
+class TestResolutionCsvExport:
+    """Test CSV serialization of resolution history."""
+
+    def test_csv_header_and_row(self):
+        """Header matches columns and a single row serializes its fields."""
+        from app.services.database_service import DatabaseService
+
+        service = DatabaseService.__new__(DatabaseService)
+        history = ResolutionHistory(
+            id=7,
+            region="ap-southeast-2",
+            requested_model="anthropic.claude-3-5-sonnet-20241022-v2:0",
+            resolved_model="au.anthropic.claude-3-5-sonnet:v2:0",
+            is_inference_profile=1,
+            prefix_used="au",
+        )
+        csv_text = service.resolution_rows_to_csv([history])
+        lines = csv_text.strip().splitlines()
+        assert lines[0] == (
+            "id,region,requested_model,resolved_model,"
+            "is_inference_profile,prefix_used,created_at"
+        )
+        assert len(lines) == 2
+        assert "ap-southeast-2" in lines[1]
+        assert "au.anthropic.claude-3-5-sonnet:v2:0" in lines[1]
+        assert lines[1].endswith("True,au,")
+
+    def test_csv_escapes_commas_and_quotes(self):
+        """Values with commas/quotes are quoted per RFC 4180."""
+        from app.services.database_service import DatabaseService
+
+        service = DatabaseService.__new__(DatabaseService)
+        history = ResolutionHistory(
+            id=1,
+            region="us-east-1",
+            requested_model='model,with"quote',
+            resolved_model="us.anthropic.x",
+            is_inference_profile=0,
+            prefix_used="us",
+        )
+        csv_text = service.resolution_rows_to_csv([history])
+        # The field containing a comma and quote must be quoted and the
+        # embedded double-quote doubled.
+        assert '"model,with""quote"' in csv_text
