@@ -128,3 +128,29 @@ async def get_audit_logs(
     service = DatabaseService(db)
     logs = await service.get_audit_logs(action=action, resource_type=resource_type, limit=limit, offset=offset)
     return [log.to_dict() for log in logs]
+
+
+@router.get("/resolution-history/export")
+async def export_resolution_history(
+    region: Optional[str] = Query(None, description="Filter by region"),
+    limit: int = Query(1000, ge=1, le=10000),
+    offset: int = Query(0, ge=0),
+    db: AsyncSession = Depends(get_db),
+):
+    """Export resolution history as CSV text.
+
+    Returns a CSV document with a header row. Values containing commas,
+    quotes, or newlines are escaped per RFC 4180.
+    """
+    from fastapi.responses import PlainTextResponse
+
+    service = DatabaseService(db)
+    rows = await service.get_resolution_history(region=region, limit=limit, offset=offset)
+    csv_text = service.resolution_rows_to_csv(rows)
+    return PlainTextResponse(
+        content=csv_text,
+        media_type="text/csv",
+        headers={
+            "Content-Disposition": 'attachment; filename="resolution-history.csv"'
+        },
+    )
