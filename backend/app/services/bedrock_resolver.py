@@ -68,7 +68,7 @@ class BedrockResolverService:
             parts = model_name.split(":")
             potential_version = parts[-1]
             if potential_version and (potential_version.isdigit() or re.match(r'^v\d+:\d+$', potential_version)):
-                version = potential_version if potential_version.startswith('v') else f":{potential_version}"
+                version = potential_version
                 model_name = ":".join(parts[:-1]).rstrip('-')
             # Otherwise, treat the colon as part of the model name (not a version separator)
         
