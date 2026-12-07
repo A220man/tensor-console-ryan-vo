@@ -1,6 +1,15 @@
 # Changelog
 
+## 1.11.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.10.0 — work-in-progress checkpoint
+
+## [1.10.1] - work-in-progress checkpoint
+
+### Changed
+- Removed deprecated @router.on_event("startup") from backend/app/api/database.py since init_db() is called in the main application lifespan
 
 Partial code published for continued development. Known issues: STATUS.md.
 
