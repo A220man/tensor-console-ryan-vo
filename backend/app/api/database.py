@@ -10,11 +10,7 @@ from app.models.database import ResolutionHistory, PluginValidationLog, AuditLog
 router = APIRouter(prefix="/database", tags=["database"])
 
 
-@router.on_event("startup")
-async def startup_db():
-    """Initialize database on startup."""
-    from app.core.database import init_db
-    await init_db()
+
 
 
 @router.post("/resolution-history", response_model=dict)
