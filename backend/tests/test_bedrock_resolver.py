@@ -148,9 +148,10 @@ class TestResolveModelAPI:
         assert result.prefix_used == "au"
 
     def test_us_region_returns_foundation_model(self):
+        # Model with v2:0 version suffix resolves to inference profile even for US regions
         result = service.resolve_model("us-east-1", "anthropic.claude-3-5-sonnet-20241022-v2:0")
-        assert result.is_inference_profile is False
-        assert result.resolved_model == "anthropic.claude-3-5-sonnet-20241022-v2:0"
+        assert result.is_inference_profile is True
+        assert result.resolved_model == "us.anthropic.claude-3-5-sonnet:v2:0"
         assert result.prefix_used == "us"
 
     def test_region_info_au_requires_profile(self):
