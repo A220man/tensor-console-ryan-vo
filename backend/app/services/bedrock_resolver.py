@@ -104,15 +104,22 @@ class BedrockResolverService:
         """Resolve foundation model to invokeable identifier for region."""
         region_lower = region.lower()
         prefix = self.get_region_prefix(region_lower)
-        requires_profile = region_lower in self.INFERENCE_PROFILE_ONLY_REGIONS
+        base_model, version = self._extract_base_model(foundation_model_id)
+        requires_inference_profile_region = region_lower in self.INFERENCE_PROFILE_ONLY_REGIONS
 
-        resolved = self.resolve_inference_profile(region_lower, foundation_model_id)
+        # Resolve to inference profile if version suffix is present OR region requires it
+        if version or requires_inference_profile_region:
+            resolved = self.resolve_inference_profile(region_lower, foundation_model_id)
+            is_inference_profile = True
+        else:
+            resolved = foundation_model_id
+            is_inference_profile = False
 
         return ModelResolveResponse(
             region=region_lower,
             requested_model=foundation_model_id,
-            resolved_model=resolved if requires_profile else foundation_model_id,
-            is_inference_profile=requires_profile,
+            resolved_model=resolved,
+            is_inference_profile=is_inference_profile,
             prefix_used=prefix.value,
         )
 
