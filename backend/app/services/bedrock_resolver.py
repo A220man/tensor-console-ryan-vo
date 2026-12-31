@@ -67,7 +67,7 @@ class BedrockResolverService:
             # Fallback: check if the part after the last colon looks like a version
             parts = model_name.split(":")
             potential_version = parts[-1]
-            if potential_version and (potential_version.isdigit() or re.match(r'^v\d+:\d+$', potential_version)):
+            if potential_version and potential_version != '0' and (potential_version.isdigit() or re.match(r'^v\d+:\d+$', potential_version)):
                 version = potential_version
                 model_name = ":".join(parts[:-1]).rstrip('-')
             # Otherwise, treat the colon as part of the model name (not a version separator)
@@ -97,6 +97,11 @@ class BedrockResolverService:
         if version:
             # Version already includes prefix like 'v1:0' or ':0', add separator
             profile += version if version.startswith(':') else f":{version}"
+        elif foundation_model_id.endswith(':0') and not base_model.endswith(':0'):
+            # Preserve legacy :0 format that _extract_base_model intentionally
+            # does not treat as a version suffix (only if base_model doesn't
+            # already contain the :0)
+            profile += ":0"
             
         return profile
 
